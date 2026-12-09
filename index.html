@@ -592,3 +592,85 @@ var GUIDES = [
   {t:'\u201cBefore food\u201d and \u201cAfter food\u201d — what it actually means', b:[
     'Before food: on an empty stomach, usually 30–60 minutes before eating. Food can block absorption.',
     'After food: with a meal or just after — food protects your stomach or helps the medicine work.',
+    'With food: take it during the meal, not hours later.',
+    'If the timing is unclear, ask your pharmacist — it is a two-minute question.']}
+];
+
+function renderProfileBar(){
+  $all('.pchip').forEach(function(b){
+    var on = b.getAttribute('data-profile') === state.profile;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('#sampleBar').style.display = state.samples ? 'flex' : 'none';
+}
+
+function renderToday(){
+  var today = todayStr();
+  var d = new Date();
+  $('#todayDate').textContent = d.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  var doses = dosesFor(today, state.profile);
+  var taken = doses.filter(function(x){ return x.taken; }).length;
+  var total = doses.length;
+  var pct = total ? Math.round(taken/total*100) : 100;
+  var prof = PROFILES[state.profile];
+  $('#todayHead').textContent = greeting() + ' — ' + taken + ' of ' + total + ' doses taken';
+  $('#todaySub').textContent = total === 0
+    ? prof.name + ' has no scheduled doses today. The cabinet below still tracks refills and expiry.'
+    : (taken === total ? 'All done for today. Nice and steady.' : 'Tap a dose off the moment you take it — MedKit counts the pill down.');
+  $('#ringPct').textContent = pct + '%';
+  var circ = 276.5;
+  $('#ringFg').style.strokeDashoffset = String(circ * (1 - pct/100));
+  $('#ringFg').style.stroke = pct === 100 ? '#5f7a3a' : '#a8762a';
+  /* next dose */
+  var next = null;
+  for (var i=0;i<doses.length;i++){
+    if (!doses[i].taken){ next = doses[i]; break; }
+  }
+  var ndName = $('#nextDoseName'), ndWhen = $('#nextDoseWhen');
+  if (next){
+    var diff = mins(next.slot.time) - nowMins();
+    ndName.textContent = 'Next: ' + next.med.name + ' ' + next.med.strength;
+    if (diff <= 0) ndWhen.textContent = 'due now · ' + fmtTime(next.slot.time) + ' · ' + next.med.perDose + (next.med.perDose===1?' pill':' pills');
+    else if (diff < 60) ndWhen.textContent = 'in about ' + diff + ' minutes · ' + fmtTime(next.slot.time);
+    else ndWhen.textContent = 'at ' + fmtTime(next.slot.time) + ' · ' + next.med.perDose + (next.med.perDose===1?' pill':' pills');
+  } else if (total > 0){
+    var first = doses[0];
+    ndName.textContent = 'All doses done for today';
+    ndWhen.textContent = 'First dose tomorrow: ' + first.med.name + ' at ' + fmtTime(first.slot.time);
+  } else {
+    ndName.textContent = 'No doses scheduled today';
+    ndWhen.textContent = 'Add a medicine to the cabinet to start a schedule.';
+  }
+  $('#streakChip').textContent = streakDays() + '-day streak';
+}
+
+function streakDays(){
+  var n = 0;
+  for (var i=1;i<=30;i++){
+    var k = daysAgoStr(i), h = state.history[state.profile] && state.history[state.profile][k];
+    if (h && h.total > 0 && h.taken === h.total) n++; else break;
+  }
+  return n;
+}
+
+function renderTimeline(){
+  var today = todayStr();
+  var doses = dosesFor(today, state.profile);
+  var box = $('#timeline');
+  if (!doses.length){
+    box.innerHTML = '<div class="empty"><b>No doses scheduled today</b>Everything here is \u201conly when needed\u201d, or the cabinet is empty.<br>Add a medicine with a time to build today\u2019s list.</div>';
+    return;
+  }
+  var groups = {Morning:[], Afternoon:[], Evening:[], Night:[]};
+  doses.forEach(function(d){ groups[d.slot.label].push(d); });
+  var html = '';
+  ['Morning','Afternoon','Evening','Night'].forEach(function(g){
+    var list = groups[g];
+    if (!list.length) return;
+    var done = list.filter(function(x){ return x.taken; }).length;
+    html += '<div class="slotgroup"><div class="sg-head"><h4>' + g + '</h4><span>' + done + ' of ' + list.length + ' taken</span></div>';
+    list.forEach(function(d){
+      var st = doseStatus(d, true);
+      var chip = st==='taken' ? '<span class="tagchip taken">Taken</span>'
+        : st==='missed' ? '<span class="tagchip missed">Missed</span>'
