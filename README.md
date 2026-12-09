@@ -37,6 +37,7 @@ Warm editorial palette (ivory paper, espresso ink, bronze, amber, terracotta) wi
 - 78/78 headless jsdom assertions pass (`node qa-test.js`)
 - `node --check` clean on the app script, zero uncaught JS errors
 - Hand-verified seed numbers: Me 1 of 2 doses taken (50%), Amma 4 of 4 (100%), Achan 1 of 2 (50%); 7-day adherence Me 86%; streaks Me 3, Amma 2, Achan 0; Amlodipine 9 days of supply (refill flag); Omega-3 expires in 42 days; Calcium + D3 expires in 68 days.
+Live verification: 9 Dec 2026 — live file byte-identical to local index.html (61,803 bytes), renders with both photos.
 
 ## Privacy & safety
 
