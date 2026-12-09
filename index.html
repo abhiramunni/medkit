@@ -813,3 +813,96 @@ function renderAlerts(){
 function renderGuides(){
   $('#guidesList').innerHTML = GUIDES.map(function(g, i){
     return '<article class="card guide" data-g="' + i + '"><button type="button" data-guide="' + i + '">'
+      + '<span class="n">' + (i+1) + '</span><span>' + esc(g.t) + '</span>'
+      + '<span class="chev" aria-hidden="true">▾</span></button>'
+      + '<div class="body"><ul>' + g.b.map(function(li){ return '<li>' + esc(li) + '</li>'; }).join('') + '</ul></div></article>';
+  }).join('');
+}
+
+function renderAll(){
+  renderProfileBar();
+  renderToday();
+  renderTimeline();
+  renderShelf();
+  renderChart();
+  renderAlerts();
+}
+
+/* ================= actions ================= */
+function markTaken(key, undo){
+  var parts = key.split('|');
+  var med = medById(parts[1]);
+  if (!med) return;
+  if (undo){
+    if (state.taken[key]){ delete state.taken[key]; med.left += med.perDose; toast(med.name + ' marked as not taken'); }
+  } else {
+    if (!state.taken[key]){ state.taken[key] = true; med.left = Math.max(0, med.left - med.perDose); toast(med.name + ' taken — ' + med.left + ' pills left'); }
+  }
+  save(); renderAll();
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target;
+  var take = t.closest ? t.closest('[data-take]') : null;
+  if (take){ markTaken(take.getAttribute('data-take'), false); return; }
+  var untake = t.closest ? t.closest('[data-untake]') : null;
+  if (untake){ markTaken(untake.getAttribute('data-untake'), true); return; }
+  var chip = t.closest ? t.closest('.pchip') : null;
+  if (chip){ state.profile = chip.getAttribute('data-profile'); save(); renderAll(); return; }
+  var g = t.closest ? t.closest('[data-guide]') : null;
+  if (g){
+    var card = g.closest('.guide');
+    var wasOpen = card.classList.contains('open');
+    $all('.guide.open').forEach(function(x){ x.classList.remove('open'); });
+    if (!wasOpen) card.classList.add('open');
+    return;
+  }
+  var rs = t.closest ? t.closest('[data-restock]') : null;
+  if (rs){
+    var m = medById(rs.getAttribute('data-restock'));
+    if (m){ m.left += 30; save(); renderAll(); toast(m.name + ' restocked — now ' + m.left + ' pills'); }
+    return;
+  }
+  var ed = t.closest ? t.closest('[data-edit]') : null;
+  if (ed){ openForm(medById(ed.getAttribute('data-edit'))); return; }
+  var del = t.closest ? t.closest('[data-del]') : null;
+  if (del){
+    var m2 = medById(del.getAttribute('data-del'));
+    if (m2 && confirm('Remove ' + m2.name + ' ' + m2.strength + ' from the cabinet?')){
+      state.meds = state.meds.filter(function(x){ return x.id !== m2.id; });
+      Object.keys(state.taken).forEach(function(k){ if (k.indexOf('|' + m2.id + '|') !== -1) delete state.taken[k]; });
+      save(); renderAll(); toast(m2.name + ' removed from the cabinet');
+    }
+    return;
+  }
+});
+
+/* ---------- add / edit form ---------- */
+var editingId = null;
+function openForm(med){
+  editingId = med ? med.id : null;
+  $('#medFormTitle').textContent = med ? 'Edit ' + med.name : 'Add a medicine';
+  $('#deleteMed').style.display = med ? 'inline-flex' : 'none';
+  $('#fName').value = med ? med.name : '';
+  $('#fStrength').value = med ? med.strength : '';
+  $('#fPurpose').value = med ? med.purpose : '';
+  $('#fPerDose').value = med ? String(med.perDose) : '1';
+  $('#fLeft').value = med ? med.left : 30;
+  $('#fExpiry').value = med ? (med.expiry || '') : '';
+  $('#fNotes').value = med ? (med.notes || '') : '';
+  var chosen = {};
+  if (med) med.slots.forEach(function(s){ chosen[s.label] = s.time; });
+  $all('#slotPick label').forEach(function(lab){
+    var slotIdx = +lab.getAttribute('data-slot');
+    var def = SLOT_DEFS[slotIdx];
+    var cb = lab.querySelector('input[type=checkbox]');
+    var tm = lab.querySelector('.tm');
+    var has = med ? (chosen[def.label] !== undefined) : false;
+    cb.checked = has;
+    tm.value = has ? chosen[def.label] : def.time;
+    lab.classList.toggle('on', has);
+  });
+  $('#medModal').classList.add('open');
+  setTimeout(function(){ $('#fName').focus(); }, 80);
+}
+function closeForm(){ $('#medModal').classList.remove('open'); editingId = null; }
