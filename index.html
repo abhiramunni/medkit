@@ -260,4 +260,64 @@ footer .cols{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-con
 <header class="top">
   <div class="wrap topin">
     <a class="logo" href="#top" aria-label="MedKit home">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="34" rx="17" transform="rotate(-24 50 51)" fill="#c05b2e"/><rect x="46" y="34" width="40" height="34" rx="0 17 17 0" transform="rotate(-24 50 51)" fill="#a8762a"/></svg>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="34" rx="17" transform="rotate(-24 50 51)" fill="#c05b2e"/><rect x="46" y="34" width="40" height="34" rx="0 17 17 0" transform="rotate(-24 50 51)" fill="#a8762a"/></svg>MedKit
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#today">Today</a><a href="#cabinet">Cabinet</a><a href="#adherence">Adherence</a><a href="#guides">Guides</a>
+    </nav>
+    <button class="btn btn-bronze btn-sm" id="addMedTop" style="margin-left:auto">+ Add medicine</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="ph"><img src="medkit-hero.webp" alt="Amber medicine bottles, a glass of water and a prescription note in warm morning light" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22600%22><rect width=%221200%22 height=%22600%22 fill=%22%23e8d3ac%22/><text x=%22600%22 y=%22300%22 font-size=%2232%22 text-anchor=%22middle%22 fill=%22%232b2015%22>MedKit</text></svg>'"></div>
+    <div class="veil"></div>
+    <div class="copy"><div class="wrap">
+      <span class="tag">DOSE REMINDERS &middot; REFILLS &middot; EXPIRY WATCH</span>
+      <h2>Never miss a dose again.</h2>
+      <p>MedKit keeps your family's medicines in one calm place — what to take, when, how much is left, and when to reorder. No account, no cloud. Everything stays on this device.</p>
+    </div></div>
+  </section>
+
+  <div class="wrap">
+    <section class="todaycard" id="today" aria-label="Today's doses">
+      <div>
+        <span class="eyebrow">Today &middot; <span id="todayDate"></span></span>
+        <h3 id="todayHead">Good evening — 1 of 2 doses taken</h3>
+        <p class="sub" id="todaySub">Your next dose is coming up. Tap it off the moment you take it.</p>
+        <div class="nextdose"><span class="dot" aria-hidden="true"></span><div><b id="nextDoseName">Next: Omega-3 1000 mg</b><br><span class="small" id="nextDoseWhen">in about 12 minutes &middot; 9:30 PM</span></div></div>
+        <span class="streakchip" id="streakChip">3-day streak</span>
+      </div>
+      <div class="ringwrap">
+        <div class="ring" role="img" aria-label="Doses taken today">
+          <svg width="104" height="104" viewBox="0 0 104 104">
+            <circle cx="52" cy="52" r="44" fill="none" stroke="#efe6d0" stroke-width="10"/>
+            <circle id="ringFg" cx="52" cy="52" r="44" fill="none" stroke="#a8762a" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="138.2"/>
+          </svg>
+          <div class="pct"><b id="ringPct">50%</b><span>taken</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="profiles" role="tablist" aria-label="Whose medicines">
+      <span class="lbl">Whose medicines</span>
+      <button class="pchip on" data-profile="me" role="tab" aria-selected="true"><span class="av">A</span> Me <small>&middot; Abhi</small></button>
+      <button class="pchip" data-profile="amma" role="tab" aria-selected="false"><span class="av">D</span> Amma <small>&middot; Deepa</small></button>
+      <button class="pchip" data-profile="achan" role="tab" aria-selected="false"><span class="av">U</span> Achan <small>&middot; Unni</small></button>
+    </div>
+
+    <div class="split">
+      <section aria-label="Today's dose timeline">
+        <div class="sec" style="margin-top:6px">
+          <h2>Today's doses</h2>
+          <p class="lede">Tap <b>Taken</b> the moment you swallow a dose — MedKit counts the pill down and keeps your streak honest.</p>
+        </div>
+        <div class="card timeline" id="timeline" style="margin-top:14px"></div>
+        <p class="small" style="margin-top:10px">A dose turns amber when it's due, and terracotta if it's more than 2 hours late. Late is not failed — take it when you remember, unless your next dose is almost due. Never double up.</p>
+      </section>
+
+      <section aria-label="Medicine cabinet" id="cabinet">
+        <div class="sec" style="margin-top:6px">
+          <h2>The cabinet</h2>
+          <p class="lede">Everything on the shelf, with how many pills are left and when each runs out.</p>
