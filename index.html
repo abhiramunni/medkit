@@ -518,3 +518,77 @@ function fmtTime(t){ var h = +t.slice(0,2), m = t.slice(3,5), ap = h>=12?'PM':'A
 function mins(t){ return (+t.slice(0,2))*60 + (+t.slice(3,5)); }
 function nowMins(){ var d = new Date(); return d.getHours()*60 + d.getMinutes(); }
 function daysUntil(dateStr){
+  if (!dateStr) return null;
+  var d = new Date(dateStr + 'T00:00:00'), now = new Date();
+  now.setHours(0,0,0,0);
+  return Math.round((d - now) / 86400000);
+}
+function daysSupply(m){
+  var perDay = m.slots.length * m.perDose;
+  if (perDay <= 0) return null;
+  return Math.floor(m.left / perDay);
+}
+function toast(msg){
+  var el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+function medById(id){ for (var i=0;i<state.meds.length;i++) if (state.meds[i].id===id) return state.meds[i]; return null; }
+function profileMeds(p){ return state.meds.filter(function(m){ return m.profile===p; }); }
+
+/* doses for a given date string + profile */
+function dosesFor(dateStr, profile){
+  var out = [];
+  profileMeds(profile).forEach(function(m){
+    m.slots.forEach(function(s, idx){
+      out.push({med:m, slot:s, idx:idx, key: dateStr + '|' + m.id + '|' + idx,
+        taken: !!state.taken[dateStr + '|' + m.id + '|' + idx]});
+    });
+  });
+  out.sort(function(a,b){ return mins(a.slot.time) - mins(b.slot.time); });
+  return out;
+}
+function doseStatus(d, today){
+  if (d.taken) return 'taken';
+  if (!today) return 'upcoming';
+  var diff = mins(d.slot.time) - nowMins();
+  if (diff < -120) return 'missed';
+  if (diff <= 30) return 'due';
+  return 'upcoming';
+}
+function greeting(){
+  var h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/* ================= rendering ================= */
+var GUIDES = [
+  {t:'Missed a dose? Don\u2019t panic — and don\u2019t double up', b:[
+    'Take it as soon as you remember, unless your next dose is almost due.',
+    'If the next dose is close, skip the missed one and carry on as normal.',
+    'Never take two doses together to make up for one you missed.',
+    'If you miss doses often, tell your doctor — the timing or the medicine may need a change.']},
+  {t:'How to read an expiry date', b:[
+    'A date like 02/2027 means the medicine is good until the end of February 2027.',
+    'After expiry, a medicine may be weaker — or unsafe. Don\u2019t use it.',
+    'Check the strip every time you open a new box; MedKit flags anything expiring within 90 days.',
+    'Return expired medicines to a pharmacy for safe disposal — don\u2019t flush them or bin them loose.']},
+  {t:'Storing medicines the right way', b:[
+    'Cool, dry place — a cupboard shelf, not the bathroom (steam) and not the kitchen (heat).',
+    'Keep medicines in their original packs, with the leaflet, so the name and dose stay visible.',
+    'Out of children\u2019s reach and sight — a high shelf, or a box with a latch.',
+    'Some medicines need the fridge (2–8\u00b0C). The label will say so — never freeze them.']},
+  {t:'Why you must finish an antibiotic course', b:[
+    'Feeling better does not mean the infection is gone. Stopping early lets the strongest germs survive.',
+    'Those survivors can come back harder — and resistant to the same antibiotic.',
+    'Finish every tablet, exactly as prescribed, even if you feel fine on day three.',
+    'If side effects worry you, call the doctor instead of stopping on your own.']},
+  {t:'Travelling with medicines', b:[
+    'Carry medicines in hand luggage, in original packs, with the prescription — never in checked bags.',
+    'Pack a few extra days\u2019 supply in case the trip runs long.',
+    'Keep a photo of the prescription on your phone as a backup.',
+    'For flights abroad, check the destination country\u2019s rules for your medicine in advance.']},
+  {t:'\u201cBefore food\u201d and \u201cAfter food\u201d — what it actually means', b:[
+    'Before food: on an empty stomach, usually 30–60 minutes before eating. Food can block absorption.',
+    'After food: with a meal or just after — food protects your stomach or helps the medicine work.',
