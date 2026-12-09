@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedKit — Never Miss a Dose</title>
+<meta name="description" content="MedKit is your home medicine cabinet, sorted: dose reminders, refill alerts, expiry watch and a 7-day adherence record — for you and your family. Works offline, data stays on your device.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf3e7; --paper2:#fffdf7; --ink:#2b2015; --ink2:#5c4a33; --ink3:#8a755a;
+  --bronze:#a8762a; --bronze2:#c89a3f; --amber:#d99a2b; --terra:#c05b2e; --terra2:#e07840;
+  --line:#e8dcc6; --line2:#f0e6d2; --green:#5f7a3a; --red:#b3402a;
+  --shadow:0 10px 30px rgba(43,32,21,.10); --shadow2:0 4px 14px rgba(43,32,21,.08);
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px}
+a{color:var(--bronze)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.muted{color:var(--ink2)}
+.small{font-size:13px;color:var(--ink3)}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--bronze);font-weight:700}
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#241a10,#3a2a16 55%,#6b4a1e);color:#f7ead0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:opacity .6s ease,visibility .6s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+#intro .cap{width:92px;height:92px;margin-bottom:22px;animation:capfloat 2.4s ease-in-out infinite}
+@keyframes capfloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+#intro h1{font-size:clamp(44px,9vw,76px);font-weight:600;letter-spacing:.01em;line-height:1}
+#intro h1 span{display:inline-block;opacity:0;animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+#intro h1 span:nth-child(1){animation-delay:.15s}#intro h1 span:nth-child(2){animation-delay:.25s}
+#intro h1 span:nth-child(3){animation-delay:.35s}#intro h1 span:nth-child(4){animation-delay:.45s}
+#intro h1 span:nth-child(5){animation-delay:.55s}#intro h1 span:nth-child(6){animation-delay:.65s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+#intro p{margin-top:14px;font-size:17px;color:#e8d3ac;opacity:0;animation:fadein .8s ease .8s forwards;max-width:420px;padding:0 20px}
+@keyframes fadein{to{opacity:1}}
+#intro .bar{width:min(280px,70vw);height:4px;background:rgba(247,234,208,.25);border-radius:99px;margin-top:34px;overflow:hidden}
+#intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),#f2c14e);border-radius:99px;animation:load 3.6s ease .2s forwards}
+@keyframes load{to{width:100%}}
+#intro .skip{margin-top:22px;font-size:13px;color:#cbb27f;letter-spacing:.08em;text-transform:uppercase}
+#intro.quick .bar i{animation-duration:.8s}
+#intro.quick h1 span{animation-delay:0s}
+#intro.quick p{animation-delay:.1s}
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:60;background:rgba(250,243,231,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;gap:14px;padding:12px 0}
