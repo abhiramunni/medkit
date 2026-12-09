@@ -727,3 +727,89 @@ function renderShelf(){
       + (exp!==null && exp<=90 ? '<span class="flag expiry">Expires in ' + exp + ' days</span>' : '')
       + '</div></div>'
       + (m.notes ? '<p class="notes">' + esc(m.notes) + '</p>' : '')
+      + '</article>';
+  });
+  box.innerHTML = html;
+}
+
+function renderChart(){
+  var prof = state.profile;
+  var today = todayStr();
+  var labels = [], vals = [];
+  var totTaken = 0, totTotal = 0, missed = 0;
+  for (var i=6;i>=0;i--){
+    var k = daysAgoStr(i);
+    var d = new Date(); d.setDate(d.getDate()-i);
+    labels.push(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]);
+    var h;
+    if (i===0){
+      var doses = dosesFor(today, prof);
+      h = {taken: doses.filter(function(x){ return x.taken; }).length, total: doses.length};
+    } else {
+      h = (state.history[prof] && state.history[prof][k]) || {taken:0, total:0};
+    }
+    var pct = h.total ? Math.round(h.taken/h.total*100) : 100;
+    vals.push(pct);
+    totTaken += h.taken; totTotal += h.total;
+    if (i === 0) missed += doses.filter(function(x){ return doseStatus(x, true) === 'missed'; }).length;
+    else missed += (h.total - h.taken);
+  }
+  var adh = totTotal ? Math.round(totTaken/totTotal*100) : 100;
+  $('#statAdh').textContent = adh + '%';
+  $('#statStreak').textContent = String(streakDays());
+  $('#statMissed').textContent = String(missed);
+  var cv = $('#chart');
+  try {
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0,0,W,H);
+    var bw = 44, gap = (W - bw*7) / 8;
+    for (var j=0;j<7;j++){
+      var x = gap + j*(bw+gap);
+      var bh = Math.max(6, vals[j]/100 * (H-46));
+      var y = H - 26 - bh;
+      ctx.fillStyle = vals[j] >= 100 ? '#5f7a3a' : (vals[j] >= 70 ? '#a8762a' : '#c05b2e');
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, bw, bh, [7,7,0,0]); else ctx.rect(x, y, bw, bh);
+      ctx.fill();
+      ctx.fillStyle = '#2b2015';
+      ctx.font = '700 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(vals[j] + '%', x + bw/2, y - 7);
+      ctx.fillStyle = '#8a755a';
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillText(labels[j], x + bw/2, H - 8);
+    }
+  } catch(e){}
+}
+
+function renderAlerts(){
+  var meds = profileMeds(state.profile);
+  var items = [];
+  meds.forEach(function(m){
+    var sup = daysSupply(m);
+    if (sup !== null && sup <= 10)
+      items.push({cls:'red', ic:'!', t: m.name + ' is running low',
+        p: m.left + ' pills left — about ' + sup + ' days at the current dose. Reorder this week.'});
+    var exp = daysUntil(m.expiry);
+    if (exp !== null && exp <= 90 && exp >= 0)
+      items.push({cls:'amber', ic:'◷', t: m.name + ' expires in ' + exp + ' days',
+        p: 'Expiry ' + m.expiry + '. Finish the pack before then, or ask the pharmacist about a fresh one.'});
+  });
+  var today = todayStr();
+  var missed = dosesFor(today, state.profile).filter(function(d){ return doseStatus(d,true)==='missed'; });
+  if (missed.length)
+    items.push({cls:'amber', ic:'◷', t: missed.length + (missed.length===1?' dose is':' doses are') + ' overdue today',
+      p: missed.map(function(d){ return d.med.name + ' ' + fmtTime(d.slot.time); }).join(', ') + ' — take it if the next dose is not almost due.'});
+  if (!items.length)
+    items.push({cls:'green', ic:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>', t:'All clear for ' + PROFILES[state.profile].name,
+      p:'No refills due and nothing expiring soon. MedKit will flag it here the moment that changes.'});
+  $('#alerts').innerHTML = items.map(function(a){
+    return '<div class="alert ' + a.cls + '"><span class="ic" aria-hidden="true">' + a.ic + '</span><div><b>' + esc(a.t) + '</b><p>' + esc(a.p) + '</p></div></div>';
+  }).join('');
+}
+
+function renderGuides(){
+  $('#guidesList').innerHTML = GUIDES.map(function(g, i){
+    return '<article class="card guide" data-g="' + i + '"><button type="button" data-guide="' + i + '">'
