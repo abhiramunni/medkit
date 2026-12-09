@@ -906,3 +906,86 @@ function openForm(med){
   setTimeout(function(){ $('#fName').focus(); }, 80);
 }
 function closeForm(){ $('#medModal').classList.remove('open'); editingId = null; }
+$('#addMedTop').addEventListener('click', function(){ openForm(null); });
+$('#addMedBtn').addEventListener('click', function(){ openForm(null); });
+$('#cancelMed').addEventListener('click', closeForm);
+$('#medModal').addEventListener('click', function(e){ if (e.target === this) closeForm(); });
+$all('#slotPick label input[type=checkbox]').forEach(function(cb){
+  cb.addEventListener('change', function(){ cb.closest('label').classList.toggle('on', cb.checked); });
+});
+$('#deleteMed').addEventListener('click', function(){
+  var m = medById(editingId);
+  if (m && confirm('Remove ' + m.name + ' ' + m.strength + ' from the cabinet?')){
+    state.meds = state.meds.filter(function(x){ return x.id !== m.id; });
+    Object.keys(state.taken).forEach(function(k){ if (k.indexOf('|' + m.id + '|') !== -1) delete state.taken[k]; });
+    save(); closeForm(); renderAll(); toast(m.name + ' removed from the cabinet');
+  }
+});
+$('#medForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = $('#fName').value.trim();
+  if (!name){ toast('Give the medicine a name first'); return; }
+  var slots = [];
+  $all('#slotPick label').forEach(function(lab){
+    var cb = lab.querySelector('input[type=checkbox]');
+    if (cb.checked){
+      var idx = +lab.getAttribute('data-slot');
+      slots.push({label: SLOT_DEFS[idx].label, time: lab.querySelector('.tm').value || SLOT_DEFS[idx].time});
+    }
+  });
+  slots.sort(function(a,b){ return mins(a.time) - mins(b.time); });
+  var data = {
+    name: name,
+    strength: $('#fStrength').value.trim(),
+    purpose: $('#fPurpose').value.trim() || 'Daily medicine',
+    perDose: parseFloat($('#fPerDose').value) || 1,
+    left: Math.max(0, parseInt($('#fLeft').value, 10) || 0),
+    expiry: $('#fExpiry').value || '',
+    notes: $('#fNotes').value.trim(),
+    slots: slots
+  };
+  if (editingId){
+    var m = medById(editingId);
+    if (m){ Object.assign(m, data); toast(m.name + ' updated'); }
+  } else {
+    data.id = uid(); data.profile = state.profile; data.sample = false;
+    state.meds.push(data);
+    toast(data.name + ' added to the cabinet');
+  }
+  save(); closeForm(); renderAll();
+});
+
+/* ---------- samples / erase / summary ---------- */
+$('#removeSamples').addEventListener('click', function(){
+  if (!state.samples){ toast('No sample data left to remove'); return; }
+  if (!confirm('Remove the sample medicines? Your own medicines stay put.')) return;
+  state.meds = state.meds.filter(function(m){ return !m.sample; });
+  Object.keys(state.taken).forEach(function(k){
+    var id = k.split('|')[1];
+    if (!medById(id)) delete state.taken[k];
+  });
+  state.samples = false;
+  save(); renderAll();
+  toast('Samples removed — the cabinet is yours now');
+});
+$('#eraseAll').addEventListener('click', function(){
+  if (!confirm('Erase EVERYTHING — all medicines, all records? This cannot be undone.')) return;
+  if (!confirm('Really erase it all? Tap OK to confirm.')) return;
+  try { localStorage.removeItem(KEY); } catch(e){}
+  state = blankState();
+  state.seen = true; state.coachDone = true;
+  save(); renderAll();
+  toast('Everything erased. Fresh start.');
+});
+$('#copySummary').addEventListener('click', function(){
+  var today = todayStr();
+  var lines = ['MedKit summary — ' + dstr(new Date())];
+  Object.keys(PROFILES).forEach(function(p){
+    var doses = dosesFor(today, p);
+    var taken = doses.filter(function(x){ return x.taken; }).length;
+    lines.push('');
+    lines.push(PROFILES[p].name + ' (' + PROFILES[p].full + '): ' + taken + '/' + doses.length + ' doses taken today, ' + streakDaysFor(p) + '-day streak');
+    profileMeds(p).forEach(function(m){
+      var sup = daysSupply(m);
+      lines.push('  - ' + m.name + ' ' + m.strength + ': ' + m.left + ' pills left' + (sup===null ? ' (as needed)' : ', ~' + sup + ' days') + (m.expiry ? ', expires ' + m.expiry : ''));
+    });
