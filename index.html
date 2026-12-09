@@ -447,3 +447,74 @@ function seedMeds(){
     {id:'m-d3', profile:'me', sample:true, name:'Vitamin D3', strength:'1000 IU', purpose:'Bones & immunity',
      slots:[{label:'Morning', time:'08:00'}], perDose:1, left:28, expiry:'2027-06-30', notes:'Take after breakfast.'},
     {id:'m-omega', profile:'me', sample:true, name:'Omega-3 Fish Oil', strength:'1000 mg', purpose:'Heart & joints',
+     slots:[{label:'Night', time:'21:30'}], perDose:1, left:20, expiry:'2027-01-20', notes:'Take with dinner.'},
+    {id:'m-para', profile:'me', sample:true, name:'Paracetamol', strength:'650 mg', purpose:'Fever & pain — only when needed',
+     slots:[], perDose:1, left:10, expiry:'2027-05-31', notes:'No more than 4 doses in 24 hours. Ask a pharmacist first.'},
+    {id:'m-thy', profile:'amma', sample:true, name:'Thyroxine', strength:'50 mcg', purpose:'Thyroid — daily hormone',
+     slots:[{label:'Morning', time:'06:30'}], perDose:1, left:24, expiry:'2027-04-30', notes:'Empty stomach, 30 min before food or tea.'},
+    {id:'m-met', profile:'amma', sample:true, name:'Metformin', strength:'500 mg', purpose:'Blood sugar',
+     slots:[{label:'Morning', time:'08:00'},{label:'Night', time:'20:00'}], perDose:1, left:40, expiry:'2027-08-31', notes:'Take with food.'},
+    {id:'m-cal', profile:'amma', sample:true, name:'Calcium + D3', strength:'500 mg', purpose:'Bones',
+     slots:[{label:'Afternoon', time:'13:00'}], perDose:1, left:15, expiry:'2027-02-15', notes:'Take after lunch.'},
+    {id:'m-aml', profile:'achan', sample:true, name:'Amlodipine', strength:'5 mg', purpose:'Blood pressure',
+     slots:[{label:'Morning', time:'08:00'}], perDose:1, left:9, expiry:'2027-03-31', notes:'Same time every morning.'},
+    {id:'m-ato', profile:'achan', sample:true, name:'Atorvastatin', strength:'10 mg', purpose:'Cholesterol',
+     slots:[{label:'Night', time:'21:00'}], perDose:1, left:26, expiry:'2027-07-31', notes:'Take at night.'}
+  ];
+}
+function seedHistory(){
+  /* taken/total per profile for the 6 days before today (Dec 3–8, 2026).
+     Me: 2,2,1,2,2,2 of 2  |  Amma: 4,4,4,3,4,4 of 4  |  Achan: 2,2,2,2,2,1 of 2 */
+  var h = { me:{}, amma:{}, achan:{} };
+  var meT = [2,2,1,2,2,2], amT = [4,4,4,3,4,4], acT = [2,2,2,2,2,1];
+  for (var i=6;i>=1;i--){
+    var k = daysAgoStr(i);
+    h.me[k] = {taken: meT[6-i], total: 2};
+    h.amma[k] = {taken: amT[6-i], total: 4};
+    h.achan[k] = {taken: acT[6-i], total: 2};
+  }
+  return h;
+}
+function seedTaken(){
+  /* Today (Wed 9 Dec 2026, built ~21:18 IST): Me D3 taken; Amma all 4 taken;
+     Achan amlodipine taken, atorvastatin (21:00) still due. */
+  var t = {}, today = todayStr();
+  t[today + '|m-d3|0'] = true;
+  t[today + '|m-thy|0'] = true;
+  t[today + '|m-met|0'] = true;
+  t[today + '|m-cal|0'] = true;
+  t[today + '|m-met|1'] = true;
+  t[today + '|m-aml|0'] = true;
+  return t;
+}
+function blankState(){
+  return { seen:false, coachDone:false, profile:'me', samples:false,
+    meds:[], taken:{}, history:{me:{}, amma:{}, achan:{}} };
+}
+function defaultState(){
+  return { seen:false, coachDone:false, profile:'me', samples:true,
+    meds: seedMeds(), taken: seedTaken(), history: seedHistory() };
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.meds)) return defaultState();
+    s.taken = s.taken || {}; s.history = s.history || {me:{}, amma:{}, achan:{}};
+    return s;
+  } catch(e){ return defaultState(); }
+}
+var state = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+/* ================= helpers ================= */
+function $(s){ return document.querySelector(s); }
+function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmtTime(t){ var h = +t.slice(0,2), m = t.slice(3,5), ap = h>=12?'PM':'AM';
+  var hh = h%12; if (hh===0) hh = 12; return hh + ':' + m + ' ' + ap; }
+function mins(t){ return (+t.slice(0,2))*60 + (+t.slice(3,5)); }
+function nowMins(){ var d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+function daysUntil(dateStr){
