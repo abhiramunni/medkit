@@ -1,0 +1,3 @@
+MedKit — Never Miss a Dose
+Live: https://abhiramunni.github.io/medkit/
+Files: index.html, medkit-hero.webp, medkit-flatlay.webp, README.md, qa-test.js, favicon.svg, .nojekyll, LICENSE, MANIFEST.txt, 404.html, robots.txt
