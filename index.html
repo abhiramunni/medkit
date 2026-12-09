@@ -989,3 +989,76 @@ $('#copySummary').addEventListener('click', function(){
       var sup = daysSupply(m);
       lines.push('  - ' + m.name + ' ' + m.strength + ': ' + m.left + ' pills left' + (sup===null ? ' (as needed)' : ', ~' + sup + ' days') + (m.expiry ? ', expires ' + m.expiry : ''));
     });
+  });
+  var text = lines.join('\n');
+  function done(){ toast('Summary copied — paste it anywhere'); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+}
+function streakDaysFor(p){
+  var n = 0;
+  for (var i=1;i<=30;i++){
+    var k = daysAgoStr(i), h = state.history[p] && state.history[p][k];
+    if (h && h.total > 0 && h.taken === h.total) n++; else break;
+  }
+  return n;
+}
+
+/* ---------- intro & coach ---------- */
+function hideIntro(){
+  var intro = $('#intro');
+  if (intro.classList.contains('hide')) return;
+  intro.classList.add('hide');
+  state.seen = true; save();
+  if (!state.coachDone) setTimeout(showCoach, 450);
+}
+var introEl = $('#intro');
+if (state.seen) introEl.classList.add('quick');
+introEl.addEventListener('click', hideIntro);
+introEl.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); hideIntro(); } });
+setTimeout(hideIntro, state.seen ? 1100 : 4200);
+
+var COACH_STEPS = [
+  {t:'Welcome to MedKit', x:'This is your home medicine cabinet. Three people, one calm place — switch between Me, Amma and Achan above.'},
+  {t:'Tap Taken, that\u2019s it', x:'Every dose has one big button. Tap it when you take the pill and MedKit counts the stock down and keeps your streak honest.'},
+  {t:'Refills & expiries, watched', x:'The cabinet flags anything with 10 days of supply left, or expiring within 90 days — before it becomes a problem.'}
+];
+var coachStep = 0;
+function showCoach(){
+  coachStep = 0; renderCoach(); $('#coach').classList.add('open');
+}
+function renderCoach(){
+  var s = COACH_STEPS[coachStep];
+  $('#coachTitle').textContent = s.t;
+  $('#coachText').textContent = s.x;
+  $all('#coachDots i').forEach(function(d, i){ d.classList.toggle('on', i <= coachStep); });
+  $('#coachNext').textContent = coachStep === COACH_STEPS.length - 1 ? 'Done' : 'Next';
+}
+function closeCoach(){
+  $('#coach').classList.remove('open');
+  state.coachDone = true; save();
+}
+$('#coachNext').addEventListener('click', function(){
+  if (coachStep < COACH_STEPS.length - 1){ coachStep++; renderCoach(); }
+  else closeCoach();
+});
+$('#coachSkip').addEventListener('click', closeCoach);
+
+/* ---------- init ---------- */
+renderGuides();
+renderAll();
+setInterval(function(){ renderToday(); renderTimeline(); }, 60000);
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){ closeForm(); closeCoach(); }
+});
+</script>
+</body>
+</html>
