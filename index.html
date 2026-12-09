@@ -260,7 +260,8 @@ footer .cols{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-con
 <header class="top">
   <div class="wrap topin">
     <a class="logo" href="#top" aria-label="MedKit home">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="34" rx="17" transform="rotate(-24 50 51)" fill="#c05b2e"/><rect x="46" y="34" width="40" height="34" rx="0 17 17 0" transform="rotate(-24 50 51)" fill="#a8762a"/></svg>MedKit
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="34" rx="17" transform="rotate(-24 50 51)" fill="#c05b2e"/><rect x="46" y="34" width="40" height="34" rx="0 17 17 0" transform="rotate(-24 50 51)" fill="#a8762a"/></svg>
+      MedKit
     </a>
     <nav class="topnav" aria-label="Sections">
       <a href="#today">Today</a><a href="#cabinet">Cabinet</a><a href="#adherence">Adherence</a><a href="#guides">Guides</a>
@@ -388,3 +389,61 @@ footer .cols{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-con
     <form class="formcard" id="medForm">
       <h3 id="medFormTitle">Add a medicine</h3>
       <p class="muted" style="font-size:14px">Fill in what the strip or prescription says. You can change it any time.</p>
+      <div class="fgrid">
+        <div class="fld"><label for="fName">Medicine name *</label><input id="fName" required maxlength="60" placeholder="e.g. Vitamin D3"></div>
+        <div class="fld"><label for="fStrength">Strength</label><input id="fStrength" maxlength="30" placeholder="e.g. 1000 IU"></div>
+        <div class="fld"><label for="fPurpose">What is it for?</label><input id="fPurpose" maxlength="60" placeholder="e.g. Bones &amp; immunity"></div>
+        <div class="fld"><label for="fPerDose">Pills per dose</label><select id="fPerDose"><option value="1">1 pill</option><option value="2">2 pills</option><option value="0.5">Half a pill</option></select></div>
+        <div class="fld"><label for="fLeft">Pills in stock now</label><input id="fLeft" type="number" min="0" max="999" value="30"></div>
+        <div class="fld"><label for="fExpiry">Expiry date</label><input id="fExpiry" type="date"></div>
+        <div class="fld full"><label>When is it taken? <span class="small">(tick the times — leave all unticked for "only when needed")</span></label>
+          <div class="slotpick" id="slotPick">
+            <label data-slot="0"><input type="checkbox" value="0"> Morning <input class="tm" type="time" value="08:00" data-tm="0"></label>
+            <label data-slot="1"><input type="checkbox" value="1"> Afternoon <input class="tm" type="time" value="13:00" data-tm="1"></label>
+            <label data-slot="2"><input type="checkbox" value="2"> Evening <input class="tm" type="time" value="18:00" data-tm="2"></label>
+            <label data-slot="3"><input type="checkbox" value="3"> Night <input class="tm" type="time" value="21:30" data-tm="3"></label>
+          </div>
+        </div>
+        <div class="fld full"><label for="fNotes">Note (optional)</label><textarea id="fNotes" rows="2" maxlength="140" placeholder="e.g. Take before food, with a full glass of water"></textarea></div>
+      </div>
+      <div class="formrow">
+        <button type="submit" class="btn btn-bronze">Save medicine</button>
+        <button type="button" class="btn btn-ghost" id="cancelMed">Cancel</button>
+        <button type="button" class="btn btn-terra" id="deleteMed" style="margin-left:auto;display:none">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="coach" id="coach" role="dialog" aria-label="Quick tour">
+  <h4 id="coachTitle">Welcome to MedKit</h4>
+  <p id="coachText">This is your home medicine cabinet. Let's take a 20-second look around.</p>
+  <div class="dots" id="coachDots"><i class="on"></i><i></i><i></i></div>
+  <div class="row"><button class="btn btn-ghost btn-sm" id="coachSkip">Skip tour</button><button class="btn btn-bronze btn-sm" id="coachNext">Next</button></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= MedKit — state & seeds ================= */
+var KEY = 'medkit_v1';
+var SLOT_DEFS = [
+  {label:'Morning', time:'08:00'},
+  {label:'Afternoon', time:'13:00'},
+  {label:'Evening', time:'18:00'},
+  {label:'Night', time:'21:30'}
+];
+var PROFILES = { me:{name:'Me', full:'Abhi'}, amma:{name:'Amma', full:'Deepa'}, achan:{name:'Achan', full:'Unni'} };
+
+function dstr(d){ var m = d.getMonth()+1, dd = d.getDate();
+  return d.getFullYear() + '-' + (m<10?'0':'') + m + '-' + (dd<10?'0':'') + dd; }
+function todayStr(){ return dstr(new Date()); }
+function daysAgoStr(n){ var d = new Date(); d.setDate(d.getDate()-n); return dstr(d); }
+function uid(){ return 'm' + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); }
+
+function seedMeds(){
+  return [
+    {id:'m-d3', profile:'me', sample:true, name:'Vitamin D3', strength:'1000 IU', purpose:'Bones & immunity',
+     slots:[{label:'Morning', time:'08:00'}], perDose:1, left:28, expiry:'2027-06-30', notes:'Take after breakfast.'},
+    {id:'m-omega', profile:'me', sample:true, name:'Omega-3 Fish Oil', strength:'1000 mg', purpose:'Heart & joints',
