@@ -321,3 +321,70 @@ footer .cols{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-con
         <div class="sec" style="margin-top:6px">
           <h2>The cabinet</h2>
           <p class="lede">Everything on the shelf, with how many pills are left and when each runs out.</p>
+        </div>
+        <div class="card shelf" id="shelf" style="margin-top:14px"></div>
+        <button class="btn btn-ghost" id="addMedBtn" style="margin-top:14px;width:100%;justify-content:center">+ Add a medicine to the cabinet</button>
+      </section>
+    </div>
+
+    <section class="sec" id="adherence">
+      <h2>Adherence &amp; alerts</h2>
+      <p class="lede">Seven days at a glance, plus the two things that quietly go wrong — running out, and expiring.</p>
+      <div class="chartgrid" style="margin-top:16px">
+        <div class="card chartbox">
+          <span class="eyebrow">Last 7 days</span>
+          <h3 style="font-size:20px;margin-top:4px">How steady were you?</h3>
+          <canvas id="chart" width="520" height="170" aria-label="Adherence chart, last 7 days"></canvas>
+          <div class="statrow">
+            <div class="stat"><b id="statAdh">92%</b><span>7-day adherence</span></div>
+            <div class="stat"><b id="statStreak">3</b><span>day streak</span></div>
+            <div class="stat"><b id="statMissed">1</b><span>doses missed</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="padding:18px 20px 4px"><span class="eyebrow">Watch out for</span><h3 style="font-size:20px;margin-top:4px">Refills &amp; expiries</h3></div>
+          <div class="alertlist" id="alerts"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="samplebar" id="sampleBar">
+      <span><b>Sample data is loaded</b> — a small family cabinet so you can see how MedKit works. Your real medicines replace it in a minute.</span>
+      <button class="btn btn-ghost btn-sm" id="removeSamples" style="margin-left:auto">Remove samples</button>
+    </div>
+
+    <section class="sec" id="guides">
+      <h2>Good to know</h2>
+      <p class="lede">Six plain-language answers to the questions everyone asks their pharmacist. Tap one to open it.</p>
+      <div class="guides" id="guidesList" style="margin-top:16px"></div>
+    </section>
+
+    <section class="band" aria-label="Weekly pill organiser">
+      <div class="ph"><img src="medkit-flatlay.webp" alt="Weekly pill organiser, notebook dose list, glasses and stethoscope on ivory linen" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22600%22><rect width=%221200%22 height=%22600%22 fill=%22%23e8d3ac%22/><text x=%22600%22 y=%22300%22 font-size=%2232%22 text-anchor=%22middle%22 fill=%22%232b2015%22>MedKit</text></svg>'"></div>
+      <div class="cap"><h3>The Sunday habit that saves the week</h3><p>Sort the week's pills into the organiser on Sunday evening. Seven lids, zero guessing — and MedKit still tracks the count for you.</p></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <span class="logo" style="font-size:20px">MedKit</span>
+        <p class="small" style="margin-top:4px">Your medicine cabinet, sorted. Data lives only on this device.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="copySummary">Copy my summary</button>
+        <button class="btn btn-ghost btn-sm" id="eraseAll">Erase everything</button>
+      </div>
+    </div>
+    <p class="disclaimer">MedKit is a reminder and record-keeping tool, not medical advice. Always follow your doctor's prescription and your pharmacist's guidance. If you miss a dose, are unsure about a medicine, or feel unwell, ask a doctor or pharmacist — don't guess. In an emergency, call 112.</p>
+  </div>
+</footer>
+
+<div class="modal" id="medModal" role="dialog" aria-modal="true" aria-labelledby="medFormTitle">
+  <div class="sheet">
+    <div class="grab"></div>
+    <form class="formcard" id="medForm">
+      <h3 id="medFormTitle">Add a medicine</h3>
+      <p class="muted" style="font-size:14px">Fill in what the strip or prescription says. You can change it any time.</p>
