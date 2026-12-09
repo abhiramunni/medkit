@@ -674,3 +674,56 @@ function renderTimeline(){
       var st = doseStatus(d, true);
       var chip = st==='taken' ? '<span class="tagchip taken">Taken</span>'
         : st==='missed' ? '<span class="tagchip missed">Missed</span>'
+        : st==='due' ? '<span class="tagchip due">Due now</span>' : '';
+      var pillIcon = st==='taken'
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="14" rx="5" transform="rotate(-24 12 12)"/><line x1="9.5" y1="10" x2="14.5" y2="14"/></svg>';
+      html += '<div class="dose ' + st + '">'
+        + '<span class="time">' + fmtTime(d.slot.time) + '</span>'
+        + '<span class="pill" aria-hidden="true">' + pillIcon + '</span>'
+        + '<div class="mid"><b>' + esc(d.med.name) + ' ' + esc(d.med.strength) + chip + '</b>'
+        + '<span>' + d.med.perDose + (d.med.perDose===1?' pill':' pills') + ' · ' + esc(d.med.purpose) + '</span></div>'
+        + (st==='taken'
+          ? '<button class="tkbtn done" data-untake="' + esc(d.key) + '">Taken <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"/></svg></button>'
+          : '<button class="tkbtn" data-take="' + esc(d.key) + '">Taken</button>')
+        + '</div>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
+
+function renderShelf(){
+  var meds = profileMeds(state.profile);
+  var box = $('#shelf');
+  if (!meds.length){
+    box.innerHTML = '<div class="empty"><b>The cabinet is empty</b>Add your first medicine — name, times and pills in stock — and MedKit builds today\u2019s list for you.</div>';
+    return;
+  }
+  var html = '';
+  meds.forEach(function(m){
+    var sup = daysSupply(m);
+    var exp = daysUntil(m.expiry);
+    var low = sup !== null && sup <= 10;
+    var pctLeft = Math.max(4, Math.min(100, Math.round(m.left / 30 * 100)));
+    html += '<article class="med" data-med="' + esc(m.id) + '">'
+      + '<h4>' + esc(m.name) + ' <span class="str">' + esc(m.strength) + '</span></h4>'
+      + '<div class="actions">'
+      + '<button class="iconbtn" data-restock="' + esc(m.id) + '" title="Restock +30 pills" aria-label="Restock ' + esc(m.name) + '">+</button>'
+      + '<button class="iconbtn" data-edit="' + esc(m.id) + '" title="Edit" aria-label="Edit ' + esc(m.name) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>'
+      + '<button class="iconbtn" data-del="' + esc(m.id) + '" title="Remove" aria-label="Remove ' + esc(m.name) + '">&times;</button>'
+      + '</div>'
+      + '<p class="pur">' + esc(m.purpose) + '</p>'
+      + '<div class="slots">';
+    if (!m.slots.length) html += '<span class="slotchip">Only when needed</span>';
+    m.slots.forEach(function(s){ html += '<span class="slotchip">' + esc(s.label) + ' · ' + fmtTime(s.time) + '</span>'; });
+    html += '</div>'
+      + '<div class="supply"><div class="row"><span><b>' + m.left + ' pills left</b>' + (sup===null?'':' · about ' + sup + ' days of supply') + '</span><span>' + (m.expiry ? 'Expires ' + m.expiry : 'No expiry set') + '</span></div>'
+      + '<div class="bar"><i class="' + (low?'low':'') + '" style="width:' + pctLeft + '%"></i></div>'
+      + '<div class="flags">'
+      + (sup===null ? '<span class="flag asneeded">As needed</span>'
+          : low ? '<span class="flag refill">Order soon — ' + sup + ' days left</span>'
+          : '<span class="flag ok">Supply fine</span>')
+      + (exp!==null && exp<=90 ? '<span class="flag expiry">Expires in ' + exp + ' days</span>' : '')
+      + '</div></div>'
+      + (m.notes ? '<p class="notes">' + esc(m.notes) + '</p>' : '')
