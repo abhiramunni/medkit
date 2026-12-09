@@ -52,3 +52,45 @@ a{color:var(--bronze)}
 /* ---------- header ---------- */
 header.top{position:sticky;top:0;z-index:60;background:rgba(250,243,231,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topin{display:flex;align-items:center;gap:14px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:24px;font-weight:700;color:var(--ink);text-decoration:none}
+.logo svg{width:34px;height:34px}
+.topnav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.topnav a{font-size:13.5px;font-weight:600;color:var(--ink2);text-decoration:none;padding:8px 11px;border-radius:99px}
+.topnav a:hover{background:#f1e6cf;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:99px;padding:11px 18px;font-weight:700;font-size:14.5px;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:active{transform:scale(.97)}
+.btn-bronze{background:linear-gradient(135deg,#b98a2f,#8f6a1d);color:#fffdf7;box-shadow:0 6px 16px rgba(168,118,42,.35)}
+.btn-bronze:hover{box-shadow:0 8px 20px rgba(168,118,42,.45)}
+.btn-ghost{background:var(--paper2);border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--bronze2)}
+.btn-terra{background:linear-gradient(135deg,#cf6a35,#a84a1f);color:#fff8ef;box-shadow:0 6px 16px rgba(192,91,46,.3)}
+.btn-sm{padding:8px 14px;font-size:13px}
+/* ---------- hero ---------- */
+.hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;margin-bottom:-70px}
+.hero .ph{height:340px;overflow:hidden}
+.hero .ph img{width:100%;height:100%;object-fit:cover;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-1.5%,-2%)}}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(36,26,16,.15),rgba(36,26,16,.55) 78%,rgba(36,26,16,.72))}
+.hero .copy{position:absolute;left:0;right:0;bottom:0;padding:26px 0 96px;color:#fdf6e9}
+.hero h2{font-size:clamp(30px,5.4vw,50px);line-height:1.08;font-weight:600;max-width:640px}
+.hero p{margin-top:10px;font-size:16.5px;color:#f0dfbd;max-width:560px}
+.hero .tag{display:inline-flex;align-items:center;gap:7px;background:rgba(250,243,231,.16);border:1px solid rgba(250,243,231,.35);color:#f7ead0;font-size:12.5px;font-weight:700;letter-spacing:.06em;padding:6px 12px;border-radius:99px;margin-bottom:14px;backdrop-filter:blur(4px)}
+/* ---------- today card ---------- */
+.todaycard{position:relative;z-index:5;background:var(--paper2);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px 24px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.todaycard h3{font-size:22px;font-weight:600}
+.todaycard .sub{color:var(--ink2);font-size:14.5px;margin-top:4px}
+.ringwrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct b{font-size:24px;font-family:Fraunces,serif}
+.ring .pct span{font-size:11px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+.nextdose{background:#f6ead2;border:1px solid #eadfc2;border-radius:14px;padding:12px 16px;margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.nextdose .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(217,154,43,.22);animation:pulse 1.8s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(217,154,43,.25)}50%{box-shadow:0 0 0 7px rgba(217,154,43,.12)}}
+.nextdose b{font-size:15px}
+.streakchip{display:inline-flex;align-items:center;gap:6px;background:#efe7d2;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;color:#6b4a1e;margin-top:12px}
+/* ---------- profiles ---------- */
+.profiles{display:flex;gap:10px;margin:34px 0 8px;flex-wrap:wrap;align-items:center}
+.profiles .lbl{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-right:4px}
+.pchip{border:1.5px solid var(--line);background:var(--paper2);border-radius:99px;padding:10px 18px;font-weight:700;font-size:14.5px;color:var(--ink2);display:flex;gap:9px;align-items:center}
